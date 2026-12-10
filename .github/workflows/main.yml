@@ -34,6 +34,34 @@ jobs:
 
       - name: Synchronize app
         run: npx cap sync android
+        
+      - name: Add Android microphone permission
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          xml = p.read_text(encoding="utf-8")
+
+          permissions = [
+              "android.permission.RECORD_AUDIO",
+              "android.permission.INTERNET"
+          ]
+
+          for permission in permissions:
+              entry = (
+                  f'<uses-permission android:name="{permission}" />'
+              )
+              if entry not in xml:
+                  xml = xml.replace(
+                      "<application",
+                      entry + "\n    <application",
+                      1
+                  )
+
+          p.write_text(xml, encoding="utf-8")
+          PY
+
 
       - name: Build APK
         run: |
